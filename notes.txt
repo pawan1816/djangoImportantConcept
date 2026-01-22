@@ -1,0 +1,76 @@
+-----------------------------------------------------
+
+when we use cookies cache and session
+
+---------------------------------------------------
+
+Use sessions for user-specific data that persists across requests for individual users. Use cache for application-wide data shared across all users to reduce expensive computations.
+
+When to Use Sessions
+User login state, preferences, shopping cart
+
+Per-user data tied to request.session
+
+Automatic cookie handling and security
+
+text
+request.session['user_cart'] = items  # User-specific
+When to Use Cache
+Expensive query results, API responses
+
+Shared data (site stats, popular posts)
+
+Temporary data with explicit expiration
+
+text
+cache.set('top_posts', posts, 300)  # All users share
+Comparison Table
+Aspect	Sessions	Cache
+Scope	Per-user	Application-wide
+Access	request.session	cache.get/set
+Persistence	User lifetime	Configured timeout
+Security	Encrypted by default	Manual handling
+Use Case	User state	Performance
+Your Django setup: Database/file cache for shared data, sessions (enabled by default) for user-specific data.
+
+Related
+
+When should I prefer server-side sessions over cache storage
+
+How to implement Redis-backed Django sessions step by step
+
+What are security risks of storing sensitive data in cache
+
+How do cached sessions behave under cache eviction policies
+
+Compare cached_db vs cache session backends in Django
+
+
+
+
+
+
+Use cookies for small pieces of client-side data that must persist across browser sessions or survive page refreshes.
+
+When to Use Cookies
+User preferences (theme, language)
+
+Authentication tokens (remember me)
+
+Tracking/analytics IDs
+
+Small data (<4KB per cookie)
+
+text
+response.set_cookie('theme', 'dark', max_age=86400)  # 24 hours
+theme = request.COOKIES.get('theme')
+Complete Comparison
+Storage	Scope	Size Limit	Security	Use Case
+Cookies	Per-user, client-side	~4KB	Low (editable)	Preferences, tokens
+Sessions	Per-user, server-side	Large	High	Login state, carts
+Cache	App-wide, server-side	Large	Manual	Expensive queries
+Django pattern: Cookies → Session ID → Sessions (server data) → Cache (shared performance).
+
+
+
+

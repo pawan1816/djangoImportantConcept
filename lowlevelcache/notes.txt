@@ -1,0 +1,91 @@
+
+Django Low-Level Cache Settings - Key Points
+
+Your current CACHES works perfectly for low-level API:
+
+python
+CACHES = {
+    'default': {  # Use caches['default']
+        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+        'LOCATION': 'enroll_cache',  # Table name
+        'KEY_PREFIX': 'mycache_',  # Optional: prefixes all keys
+        'OPTIONS': {
+            'MAX_ENTRIES': 1000,  # Max items before eviction
+            'CULL_FREQUENCY': 3,  # Evict 1/3 when full
+        }
+    }
+}
+Must Run:
+
+text
+python manage.py createcachetable enroll_cache
+Other Backends (settings examples):
+
+python
+# LocMem (dev only)
+'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+
+# Redis (prod recommended)
+'BACKEND': 'django_redis.cache.RedisCache',
+'LOCATION': 'redis://127.0.0.1:6379/1',
+
+# File
+'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+'LOCATION': '/var/tmp/django_cache',
+Usage: cache = caches['default']; cache.set('key', value, 300)
+
+
+----------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Django Low-Level Cache API - Key Points
+
+Import: from django.core.cache import caches
+
+Access: cache = caches['default'] (your DatabaseCache)
+
+Core Methods:
+
+Method	Usage	Returns
+cache.get('key')	Get value	Value or None
+cache.set('key', value, 300)	Set w/timeout	True
+cache.add('key', value, 300)	Set if missing	True/False
+cache.delete('key')	Remove	True
+cache.clear()	Empty cache	None
+Key Rules: Unique strings, prefix w/ app:template: for safety
+
+Atomic: Use cache.get_or_set('key', compute_func, 300)
+
+Multi-Key: cache.get_many(['k1','k2']), cache.set_many({'k1':v1})
+
+Needs: Same backend/table as before (createcachetable enroll_cache)
+
+Example (views.py):
+
+python
+from django.core.cache import caches
+cache = caches['default']
+data = cache.get('course_data')
+if data is None:
+    data = Course.objects.all()  # expensive query
+    cache.set('course_data', data, 300)
+return render(request, 'template.html', {'data': data})
+Vs Others: Manual control, no decorators/middleware needed
+
+
+
+
+
+

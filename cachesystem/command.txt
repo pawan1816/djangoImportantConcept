@@ -1,0 +1,206 @@
+Cache is high-speed temporary storage that holds frequently accessed data to reduce retrieval time from slower main memory or storage.
+
+Key Purpose
+It speeds up applications by serving repeated data requests instantly from fast-access memory (like RAM) instead of recomputing or refetching from databases/disks. In Django contexts like your recent setups, it stores view results or query data temporarily.
+​
+
+Benefits
+Faster response times (cache hits vs. cache misses)
+
+Reduced database/server load
+
+Works on locality principle—recently used data likely needed again
+
+
+
+type 1
+--------------------------------
+persite cache
+================================
+
+
+in the setting of the middleware 
+
+    'django.middleware.cache.UpdateCacheMiddleware',
+    'django.middleware.common.CommonMiddleware',
+    'django.middleware.cache.FetchFromCacheMiddleware',
+
+    order should be same
+
+
+---------------------------------------------------------
+
+data base store cache
+
+----------------------------------------------------------
+    # settings.py
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+        'LOCATION': 'my_cache_table',  # Replace with your desired table name
+    }
+}
+
+
+
+python manage.py createcachetable
+
+
+
+TIME_ZONE = 'Asia/Kolkata'  # Indian Standard Time (UTC+5:30)
+USE_TZ = True              # Enable timezone awareness (recommended)
+USE_I18N = True
+USE_L10N = True
+
+
+
+
+------------------------------------------------------------------------------------------------------------------
+
+File Based Caches
+
+------------------------------------------------------------------------------------------------------------------
+
+
+
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+        'LOCATION': '/path/to/cache_directory',  # e.g., BASE_DIR / 'cache' or '/tmp/django_cache'
+    }
+}
+
+
+
+type 2
+--------------------------------------------------------------------------------------------------
+
+per view cache
+
+
+---------------------------------------------------------------------------------------------------
+
+the per-view cache- A  more  granular  way to use the caching framework is by caching the outout of individual
+views. django.views.decorators.cache define a cache_page decorators that will authomatically cache the view's 
+response. if multiple URLs point at the same view, each URL will be cache saparately
+
+
+example---->
+
+from django.views.decorators.cache import cache_page
+
+# Cache the view's response for 15 minutes (900 seconds)
+
+
+1st way
+------------------------------------
+@cache_page(timeout,cache,key_prefix)
+def my_view(request):
+    # Your view logic goes here (e.g., database queries, template rendering)
+    return render(request, 'template.html', {'content': 'Cached Content'})
+
+
+and URLs
+
+2nd way
+----------------------------
+from django.urls import path
+from django.views.decorators.cache import cache_page
+from . import views
+
+urlpatterns = [
+    path('my-url/', cache_page(timeout,cache,key_prefix)(views.my_view), name='my_view'),
+]
+
+
+
+And setting will be same as perside configration in setting.py file but remove these two middleware when you are switching froom persite to perview cache
+
+    'django.middleware.cache.UpdateCacheMiddleware',
+        'django.middleware.cache.FetchFromCacheMiddleware',
+
+
+
+
+
+------------------------------------------------------------
+
+
+template fregement caching
+
+_______________________________________________________________
+
+
+
+
+Django Template Fragment Caching - Key Points
+
+Syntax: {% load cache %} ... {% cache 500 my_key %} ... {% endcache %}
+
+Timeout: First number = seconds (500 = ~8min)
+
+Cache Key: Second arg must be unique string/variable
+
+Vary On: {% cache 500 key vary_on:user.id %} - varies by value
+
+Needs: CACHES backend configured (like your DatabaseCache)
+
+Use For: Expensive loops, DB queries in templates
+
+Cache Key Best Practice: "app:template:"|add:object.pk
+
+Example:
+
+text
+{% load cache %}
+{% cache 300 "course:sidebar:"|add:course.id %}
+  {% for lesson in course.lessons.all %}
+    {{ lesson.title }}
+  {% endfor %}
+{% endcache %}
+
+
+
+
+---------------------------------------------------------------------------------------
+
+low level cache  API
+
+----------------------------------------------------------------------------------------
+
+
+
+Django Low-Level Cache API - Key Points
+
+Import: from django.core.cache import caches
+
+Access: cache = caches['default'] (your DatabaseCache)
+
+Core Methods:
+
+Method	Usage	Returns
+cache.get('key')	Get value	Value or None
+cache.set('key', value, 300)	Set w/timeout	True
+cache.add('key', value, 300)	Set if missing	True/False
+cache.delete('key')	Remove	True
+cache.clear()	Empty cache	None
+Key Rules: Unique strings, prefix w/ app:template: for safety
+
+Atomic: Use cache.get_or_set('key', compute_func, 300)
+
+Multi-Key: cache.get_many(['k1','k2']), cache.set_many({'k1':v1})
+
+Needs: Same backend/table as before (createcachetable enroll_cache)
+
+Example (views.py):
+
+python
+from django.core.cache import caches
+cache = caches['default']
+data = cache.get('course_data')
+if data is None:
+    data = Course.objects.all()  # expensive query
+    cache.set('course_data', data, 300)
+return render(request, 'template.html', {'data': data})

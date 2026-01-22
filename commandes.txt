@@ -1,0 +1,9 @@
+django-admin startproject cookies_session
+
+python3 manage.py makemigrations
+python3 manage.py migrates
+
+python3 manage.py runserver
+
+
+

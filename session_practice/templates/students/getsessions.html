@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get sessions</title>
+</head>
+<body>
+    <h1>get sessions</h1>
+    {{name}} <br> <br>
+    {{lastname}}  <br> <br>
+
+    {% for key in keys %}
+        {{key}}  <br> <br>
+    {% endfor %}
+    <br> <br>
+    {% for item,value in items %}
+        {{item}} : {{value}} <br> <br>
+    {% endfor %}
+    {{age}}
+</body>
+</html>

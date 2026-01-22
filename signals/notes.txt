@@ -1,0 +1,50 @@
+Django Signals - Key Points
+
+What: Observer pattern - "something happens → notify functions"
+
+Import: from django.db.models.signals import post_save, pre_save
+
+Decorator: @receiver(post_save, sender=User)
+
+Core Signals:
+
+When	Signal
+Save	pre_save, post_save
+Delete	pre_delete, post_delete
+Query	pre_init, post_init
+Usage:
+
+python
+@receiver(post_save, sender=User)
+def auto_profile(sender, instance, created, **kwargs):
+    if created:
+        Profile.objects.create(user=instance)
+File Structure:
+
+text
+apps/
+  signals.py     # receivers here
+  apps.py        # ready() imports signals
+  models.py
+apps.py:
+
+python
+def ready():
+    import myapp.signals  # auto-connects
+Custom Signal:
+
+python
+from django.dispatch import Signal
+user_logged_in = Signal()  # send: user_logged_in.send(sender=self)
+Gotcha: Put in ready() or signals won't connect
+
+
+
+
+
+-----------------------------------------------------------------------
+
+
+sender
+signals
+receiver
